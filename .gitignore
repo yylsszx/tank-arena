@@ -1,0 +1,10 @@
+/target
+/dist
+/crates/tank-web/pkg
+/crates/tank-web/web/pkg
+/dist
+/crates/tank-web/web/out
+node_modules/
+.DS_Store
+*.log
+__pycache__/

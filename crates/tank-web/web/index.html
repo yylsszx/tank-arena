@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>坦克竞技场 · 八种演化内核</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='20' y='35' width='52' height='32' rx='6' fill='%2358d68d'/><rect x='66' y='44' width='26' height='8' fill='%2358d68d'/><circle cx='32' cy='70' r='9' fill='%23233b2c'/><circle cx='60' cy='70' r='9' fill='%23233b2c'/></svg>">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">◤</span>
+    <div>
+      <h1>坦克竞技场</h1>
+      <p class="sub">Rust · WASM · 八种学习/演化内核同场竞技</p>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button data-tab="battle" class="on">对战</button>
+    <button data-tab="train">训练</button>
+    <button data-tab="league">联赛</button>
+    <button data-tab="docs">文档</button>
+  </nav>
+</header>
+
+<!-- ============================ 对战 ============================ -->
+<section id="tab-battle" class="tab on">
+  <div class="layout">
+    <div class="side">
+      <h2>对战设置</h2>
+      <label>模式
+        <select id="b-mode">
+          <option value="1v1" selected>1v1 单挑</option>
+          <option value="2v2">2v2 团战</option>
+        </select>
+      </label>
+      <label>地图
+        <select id="b-map">
+          <option value="0" selected>十字场</option>
+          <option value="1">走廊</option>
+          <option value="2">掩体阵</option>
+        </select>
+      </label>
+      <label>红方 <select id="b-red"></select></label>
+      <label>蓝方 <select id="b-blue"></select></label>
+      <label>种子 <input id="b-seed" type="number" value="20261220"></label>
+      <label class="chk"><input type="checkbox" id="b-stoch"> 采样模式（非 argmax）</label>
+      <label>速度 ×<span id="b-speed-val">1</span>
+        <input id="b-speed" type="range" min="0" max="5" step="1" value="1">
+      </label>
+      <div class="btns">
+        <button id="b-start" class="primary">开始</button>
+        <button id="b-pause" disabled>暂停</button>
+        <button id="b-step">单步</button>
+        <button id="b-reset">重置</button>
+      </div>
+      <div id="b-fps" class="hint"></div>
+      <h2>实时行为指纹</h2>
+      <div id="b-fp" class="fp-grid"></div>
+    </div>
+    <div class="center">
+      <canvas id="arena" width="740" height="740"></canvas>
+      <div id="b-result" class="result"></div>
+    </div>
+    <div class="side">
+      <h2>状态面板</h2>
+      <div id="b-hud"></div>
+      <h2>战斗事件</h2>
+      <div id="b-feed" class="feed"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 训练 ============================ -->
+<section id="tab-train" class="tab">
+  <h2>浏览器内训练 <span class="hint">（Web Worker 后台运行，不阻塞界面）</span></h2>
+  <div class="algo-grid" id="algo-grid"></div>
+  <div id="train-panel" class="hidden">
+    <h3 id="tp-title"></h3>
+    <div class="row">
+      <label>预算（环境步数）<input id="tp-steps" type="number"></label>
+      <label>种子 <input id="tp-seed" type="number" value="1"></label>
+      <button id="tp-go" class="primary">开始训练</button>
+      <button id="tp-stop" disabled>停止</button>
+      <button id="tp-save" class="hidden">保存检查点</button>
+    </div>
+    <div class="progress"><div id="tp-bar"></div></div>
+    <div id="tp-stats" class="kv"></div>
+    <canvas id="tp-chart" width="640" height="160"></canvas>
+  </div>
+  <h2>我的检查点 <span class="hint">（localStorage）</span></h2>
+  <div class="scroll-x"><table class="tbl" id="local-cp"></table></div>
+</section>
+
+<!-- ============================ 联赛 ============================ -->
+<section id="tab-league" class="tab">
+  <h2>循环赛 + 行为指纹</h2>
+  <div class="row">
+    <label>模式
+      <select id="l-mode">
+        <option value="1v1" selected>1v1</option>
+        <option value="2v2">2v2</option>
+      </select>
+    </label>
+    <label>每对局数 <input id="l-games" type="number" value="24" min="4" max="200"></label>
+    <label>种子 <input id="l-seed" type="number" value="20261220"></label>
+    <button id="l-run" class="primary">运行联赛</button>
+    <button id="l-report">载入官方报告</button>
+    <span id="l-status" class="hint"></span>
+  </div>
+  <div class="cp-picker" id="l-picker"></div>
+  <h3>胜率矩阵（行 vs 列，%）</h3>
+  <div class="scroll-x"><table class="tbl matrix" id="l-matrix"></table></div>
+  <h3>指纹余弦相似度（阈值 0.85）</h3>
+  <div class="scroll-x"><table class="tbl matrix" id="l-cos"></table></div>
+  <h3>指纹雷达图（前十项）</h3>
+  <div class="row">
+    <canvas id="l-radar" width="460" height="420"></canvas>
+    <div id="l-checks" class="checks"></div>
+  </div>
+</section>
+
+<!-- ============================ 文档 ============================ -->
+<section id="tab-docs" class="tab">
+  <div id="docs-body" class="docs"></div>
+</section>
+
+<footer>
+  <span>Rust workspace · 无服务器纯静态部署 · <a href="https://github.com/yylsszx/tank-arena" target="_blank" rel="noreferrer">GitHub</a> · 检查点可导出 JSON</span>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
