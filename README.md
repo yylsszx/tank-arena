@@ -2,7 +2,7 @@
 
 2D 俯视坦克竞技场 + **八种**学习/演化内核（PPO / NEAT / GA / SDSAC / R2D2 / CMA-ES / MADDPG / MAPPO）在同一套规则下互相竞争。纯 Rust 实现（手写反向传播），编译为 WASM 后整个训练与对战都在浏览器里跑 —— 无服务器、纯静态部署。
 
-**在线体验**：<https://tank-arena.pages.dev>（Cloudflare Pages）
+**在线体验**：<https://tank-arena-7vn.pages.dev>（Cloudflare Pages）
 
 ## 特性
 
