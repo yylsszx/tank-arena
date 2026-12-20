@@ -42,10 +42,9 @@ fn main() {
     match cmd {
         "train" => {
             let algo = args.get(2).map(String::as_str).unwrap_or("");
-            let steps_override = args
-                .get(3)
-                .and_then(|s| s.parse::<u64>().ok());
-            train_one(algo, steps_override);
+            let steps_override = args.get(3).and_then(|s| s.parse::<u64>().ok());
+            let seed_override = args.get(4).and_then(|s| s.parse::<u64>().ok());
+            train_one(algo, steps_override, seed_override);
         }
         "eval" => {
             eval::run_eval();
@@ -53,7 +52,7 @@ fn main() {
         "all" => {
             // sequential smoke version of the full pipeline
             for a in ["ga", "cmaes", "neat", "ppo", "sdsac", "r2d2", "r2d2flat", "maddpg", "mappo"] {
-                train_one(a, None);
+                train_one(a, None, None);
             }
             eval::run_eval();
         }
@@ -64,13 +63,14 @@ fn main() {
     }
 }
 
-fn train_one(algo: &str, steps_override: Option<u64>) {
+fn train_one(algo: &str, steps_override: Option<u64>, seed_override: Option<u64>) {
     let t0 = Instant::now();
     println!("=== training {} ===", algo);
     match algo {
         "ga" => {
             let mut cfg = tank_algo::ga::GaConfig::default();
             cfg.total_gens = 150;
+            if let Some(sd) = seed_override { cfg.seed = sd; }
             let mut t = tank_algo::ga::GaTrainer::new(
                 cfg,
                 Default::default(),
@@ -99,6 +99,7 @@ fn train_one(algo: &str, steps_override: Option<u64>) {
                         .unwrap_or(tank_algo::common::RefKind::None),
                 ],
             };
+            if let Some(sd) = seed_override { cfg.seed = sd; }
             let mut t = tank_algo::cmaes::CmaesTrainer::new(cfg, Default::default(), pool);
             while !t.done() {
                 t.step_gen();
@@ -122,6 +123,7 @@ fn train_one(algo: &str, steps_override: Option<u64>) {
                         .unwrap_or(tank_algo::common::RefKind::None),
                 ],
             };
+            if let Some(sd) = seed_override { cfg.seed = sd; }
             let mut t = tank_algo::neat::NeatTrainer::new(cfg, Default::default(), pool);
             while !t.done() {
                 t.step_gen();
@@ -138,6 +140,7 @@ fn train_one(algo: &str, steps_override: Option<u64>) {
             if let Some(s) = steps_override {
                 cfg.total_steps = s;
             }
+            if let Some(sd) = seed_override { cfg.seed = sd; }
             let mut t = tank_algo::ppo::PpoTrainer::new(cfg, Default::default());
             if let Some(ga) = load_snap(&ga_champ_path()) {
                 t.sp.extra = Some(ga);
@@ -159,6 +162,7 @@ fn train_one(algo: &str, steps_override: Option<u64>) {
             if let Some(s) = steps_override {
                 cfg.total_steps = s;
             }
+            if let Some(sd) = seed_override { cfg.seed = sd; }
             let mut t = tank_algo::sdsac::SdsacTrainer::new(cfg, Default::default());
             if let Some(ga) = load_snap(&ga_champ_path()) {
                 t.sp.extra = Some(ga);
@@ -185,6 +189,7 @@ fn train_one(algo: &str, steps_override: Option<u64>) {
                 cfg.total_steps = s;
             }
             let name = if memory { "R2D2" } else { "R2D2-Flat" };
+            if let Some(sd) = seed_override { cfg.seed = sd; }
             let mut t = tank_algo::r2d2::R2d2Trainer::new(cfg, Default::default());
             if algo == "r2d2" {
                 if let Some(ga) = load_snap(&ga_champ_path()) {
@@ -208,6 +213,7 @@ fn train_one(algo: &str, steps_override: Option<u64>) {
             if let Some(s) = steps_override {
                 cfg.total_steps = s;
             }
+            if let Some(sd) = seed_override { cfg.seed = sd; }
             let mut t = tank_algo::maddpg::MaddpgTrainer::new(cfg, Default::default());
             let mut next_report = 200_000u64;
             while !t.done() {
@@ -226,6 +232,7 @@ fn train_one(algo: &str, steps_override: Option<u64>) {
             if let Some(s) = steps_override {
                 cfg.total_steps = s;
             }
+            if let Some(sd) = seed_override { cfg.seed = sd; }
             let mut t = tank_algo::mappo::MappoTrainer::new(cfg, Default::default());
             let mut next_report = 200_000u64;
             while !t.done() {

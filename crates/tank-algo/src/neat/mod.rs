@@ -159,11 +159,11 @@ impl Default for NeatConfig {
     fn default() -> Self {
         NeatConfig {
             pop: 32,
-            delta_t: 2.2,
+            delta_t: 3.5,
             c1: 1.2,
             c2: 1.0,
             c3: 1.5,
-            per_out_init: 10,
+            per_out_init: 14,
             w_mut_rate: 0.8,
             add_node_p: 0.03,
             add_conn_p: 0.06,

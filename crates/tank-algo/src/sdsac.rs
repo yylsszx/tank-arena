@@ -396,11 +396,10 @@ impl SdsacTrainer {
     }
 
     pub fn snapshot_best(&self, name: &str) -> PolicySnapshot {
-        let params = self
-            .best
-            .as_ref()
-            .map(|(_, p)| p.clone())
-            .unwrap_or_else(|| self.actor.params());
+        let params = match self.best.as_ref() {
+            Some((w, p)) if *w > 0.0 => p.clone(),
+            _ => self.actor.params(),
+        };
         let mut a = self.actor.clone();
         a.set_params(&params);
         PolicySnapshot {

@@ -259,6 +259,13 @@ impl MatchSim {
         } else if self.step >= self.mode.max_steps() {
             self.done = true;
             self.time_limit = true;
+            // competitive adjudication at the step limit: the team with more
+            // remaining total HP takes the win (equal HP stays a draw).
+            let hp0: f32 = self.tanks.iter().filter(|t| t.team == 0).map(|t| t.hp.max(0.0)).sum();
+            let hp1: f32 = self.tanks.iter().filter(|t| t.team == 1).map(|t| t.hp.max(0.0)).sum();
+            if (hp0 - hp1).abs() > 1e-4 {
+                self.winner = Some(if hp0 > hp1 { 0 } else { 1 });
+            }
         }
         if self.done {
             self.fps = self.acc.iter().map(|a| fingerprint(a, &self.cfg)).collect();

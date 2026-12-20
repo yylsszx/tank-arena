@@ -436,8 +436,8 @@ impl MaddpgTrainer {
 
     pub fn snapshot_best(&self, name: &str) -> PolicySnapshot {
         let (p0, p1) = match &self.best {
-            Some((_, a, b)) => (a.clone(), b.clone()),
-            None => (self.actors[0].params(), self.actors[1].params()),
+            Some((w, a, b)) if *w > 0.0 => (a.clone(), b.clone()),
+            _ => (self.actors[0].params(), self.actors[1].params()),
         };
         let mut a0 = self.actors[0].clone();
         a0.set_params(&p0);

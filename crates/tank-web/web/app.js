@@ -389,9 +389,13 @@ function wireTrain() {
       const m = ev.data;
       if (m.type === "progress") {
         const st = m.stats || {};
-        const total = st.steps_total || st.gens_total || steps;
-        const cur = st.steps || st.gen * 60000 || 0;
-        $("tp-bar").style.width = `${Math.min(100, (cur / total) * 100)}%`;
+        // evolutionary trainers report gens; RL trainers report steps
+        const frac = (() => {
+          if (st.gen != null && st.gens_total) return st.gen / st.gens_total;
+          if (st.steps != null && st.steps_total) return st.steps / st.steps_total;
+          return 0;
+        })();
+        $("tp-bar").style.width = `${Math.min(100, frac * 100)}%`;
         const kv = [];
         for (const [k, v] of Object.entries(st)) {
           if (k === "hist" || k === "evals") continue;

@@ -303,11 +303,12 @@ impl PpoTrainer {
     }
 
     pub fn snapshot_best(&self, name: &str) -> PolicySnapshot {
-        let params = self
-            .best
-            .as_ref()
-            .map(|(_, p)| p.clone())
-            .unwrap_or_else(|| self.actor.params());
+        // a 0-win-rate "best" is an artifact of the first eval — the FINAL
+        // actor (longest-trained) is strictly preferable in that case
+        let params = match self.best.as_ref() {
+            Some((w, p)) if *w > 0.0 => p.clone(),
+            _ => self.actor.params(),
+        };
         let mut a = self.actor.clone();
         a.set_params(&params);
         let wr = self.best.as_ref().map(|(w, _)| *w).unwrap_or(0.0);
